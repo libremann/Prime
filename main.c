@@ -1,0 +1,65 @@
+#include <stdio.h>
+#include <stdlib.h>
+#include <inttypes.h>
+#include <unistd.h>
+
+struct kernel {
+	uint64_t K;
+	uint64_t alpha;
+};
+
+#define UDEBUG
+#define BASE_KERNEL_ARRAY_SIZE 100
+
+int main(void) {
+	int Err=1;
+	struct kernel *aok=malloc(sizeof(struct kernel)*BASE_KERNEL_ARRAY_SIZE);
+	uint64_t aok_size=BASE_KERNEL_ARRAY_SIZE;
+	uint64_t aok_head=0;
+	uint64_t delta=2;
+	int deny;
+	unsigned ii=0;
+
+	if(aok==NULL) goto L0;
+
+	while(1) {
+		deny=0;
+		for(uint64_t i=0 ; i<aok_head ; ++i) {
+			if(delta==aok[i].K*aok[i].alpha) {
+				#ifndef UDEBUG
+					printf("%"PRIu64" PASSED. (%s:%d)\n", delta, __FILE__, __LINE__);
+				#endif
+				deny=1;
+				++aok[i].K;
+			}
+		}
+		if(deny==0) {
+			printf("%d:%"PRIu64"\n",ii++, delta);
+
+			/* Build a kernel */
+			if(aok_head+1>aok_size) {
+				#ifndef UDEBUG
+					printf("Change aok capacity (%s:%d)\n", __FILE__, __LINE__);
+				#endif
+
+				aok_size*=2;
+				aok=realloc(aok, aok_size);
+				if(aok==NULL) goto L0;
+			}
+			#ifndef UDEBUG
+				printf("Kernel Created for alpha=%"PRIu64" (%s:%d)\n", delta, __FILE__, __LINE__);
+			#endif
+
+			++aok_head;
+			aok[aok_head].K=2;
+			aok[aok_head].alpha=delta;
+		}
+		++delta;
+
+		usleep(10000);
+	}
+
+	Err=0;
+L0:
+	return Err;
+}
