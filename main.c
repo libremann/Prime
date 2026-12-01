@@ -21,16 +21,16 @@ int main(int argc, char **argv) {
 	uint64_t delta=2;
 	int deny;
 	uint64_t index=0;
-	
+
+	if(argc==1) {
+		printf("./%s /to/file\n", argv[0]);
+		goto L1;
+	}
+
 	FILE *fp=fopen(argv[1], "w");
 	if(fp==NULL) {
 		puts("ERROR: FILE NAME.");
 		goto L1;
-	}
-
-	if(argc==1) {
-		printf("./%s /to/file\n", argv[0]);
-		goto L2;
 	}
 
 	while(1) {
@@ -57,8 +57,9 @@ int main(int argc, char **argv) {
 				#endif
 
 				aok_size*=2;
-				aok=realloc(aok, aok_size*sizeof(struct kernel));
-				if(aok==NULL) goto L0;
+				struct kernel *tmp=realloc(aok, aok_size*sizeof(struct kernel));
+				if(tmp==NULL) goto L2;
+				aok=tmp;
 			}
 			#ifndef UDEBUG
 				printf("Kernel Created for alpha=%"PRIu64" (%s:%d)\n", delta, __FILE__, __LINE__);
