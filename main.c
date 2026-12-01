@@ -11,16 +11,27 @@ struct kernel {
 #define UDEBUG
 #define BASE_KERNEL_ARRAY_SIZE 100
 
-int main(void) {
+int main(int argc, char **argv) {
 	int Err=1;
 	struct kernel *aok=malloc(sizeof(struct kernel)*BASE_KERNEL_ARRAY_SIZE);
+	if(aok==NULL) goto L0;
+
 	uint64_t aok_size=BASE_KERNEL_ARRAY_SIZE;
 	uint64_t aok_head=0;
 	uint64_t delta=2;
 	int deny;
-	unsigned ii=0;
+	uint64_t index=0;
+	
+	FILE *fp=fopen(argv[1], "w");
+	if(fp==NULL) {
+		puts("ERROR: FILE NAME.");
+		goto L1;
+	}
 
-	if(aok==NULL) goto L0;
+	if(argc==1) {
+		printf("./%s /to/file\n", argv[0]);
+		goto L2;
+	}
 
 	while(1) {
 		deny=0;
@@ -34,32 +45,39 @@ int main(void) {
 			}
 		}
 		if(deny==0) {
-			printf("%d:%"PRIu64"\n",ii++, delta);
+			printf("%"PRIu64"|\t%"PRIu64"\n",index, delta);
+			fprintf(fp, "%"PRIu64"|\t%"PRIu64"\n", index, delta);
+			fflush(fp);
+			index++;
 
 			/* Build a kernel */
-			if(aok_head+1>aok_size) {
+			if(aok_head>=aok_size) {
 				#ifndef UDEBUG
 					printf("Change aok capacity (%s:%d)\n", __FILE__, __LINE__);
 				#endif
 
 				aok_size*=2;
-				aok=realloc(aok, aok_size);
+				aok=realloc(aok, aok_size*sizeof(struct kernel));
 				if(aok==NULL) goto L0;
 			}
 			#ifndef UDEBUG
 				printf("Kernel Created for alpha=%"PRIu64" (%s:%d)\n", delta, __FILE__, __LINE__);
 			#endif
 
-			++aok_head;
 			aok[aok_head].K=2;
 			aok[aok_head].alpha=delta;
+			++aok_head;
 		}
 		++delta;
 
-		usleep(10000);
+		// usleep(1);
 	}
 
 	Err=0;
+L2:
+	fclose(fp);
+L1:
+	free(aok);
 L0:
 	return Err;
 }
