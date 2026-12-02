@@ -13,6 +13,7 @@ struct kernel {
 
 int main(int argc, char **argv) {
 	int Err=1;
+	int NO_OUTPUT_FILE=0;
 	struct kernel *aok=malloc(sizeof(struct kernel)*BASE_KERNEL_ARRAY_SIZE);
 	if(aok==NULL) goto L0;
 
@@ -22,13 +23,10 @@ int main(int argc, char **argv) {
 	int deny;
 	uint64_t index=0;
 
-	if(argc==1) {
-		printf("./%s /to/file\n", argv[0]);
-		goto L1;
-	}
+	if(argc==1) NO_OUTPUT_FILE=1;
 
 	FILE *fp=fopen(argv[1], "w");
-	if(fp==NULL) {
+	if(fp==NULL && NO_OUTPUT_FILE==0) {
 		puts("ERROR: FILE NAME.");
 		goto L1;
 	}
@@ -46,8 +44,10 @@ int main(int argc, char **argv) {
 		}
 		if(deny==0) {
 			printf("%"PRIu64"|\t%"PRIu64"\n",index, delta);
-			fprintf(fp, "%"PRIu64"|\t%"PRIu64"\n", index, delta);
-			fflush(fp);
+			if(NO_OUTPUT_FILE==0) {
+				fprintf(fp, "%"PRIu64"|\t%"PRIu64"\n", index, delta);
+				fflush(fp);	
+			}
 			index++;
 
 			/* Build a kernel */
